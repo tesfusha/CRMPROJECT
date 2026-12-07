@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Customer, Branch, User, CallLog, ProductItem, ProductSale, FilterPreset } from '../types/crm';
 import { Search, Filter, PhoneCall, ChevronRight, Trash2, Edit3, Mail, Users, UserCircle, Phone, Clock, ArrowUpRight, Bookmark, X, FileText } from 'lucide-react';
 import { generateProformaInvoice } from '../utils/proformaInvoice';
-import { getCustomerCommunications, getCustomerSales } from '../services/api';
+import { getCustomerCommunications, getCustomerPurchases } from '../services/api';
 
 const normalizePriority = (priority: string) => priority === 'Hot' || priority === 'Warm' ? priority : 'Normal';
 
@@ -75,7 +75,7 @@ export const CustomerListView: React.FC<CustomerListViewProps> = ({
     setDrawerLoading(true);
     Promise.all([
       getCustomerCommunications(selectedCustomer.id).catch(() => []),
-      getCustomerSales(selectedCustomer.id).catch(() => []),
+      getCustomerPurchases(selectedCustomer.id).catch(() => []),
     ]).then(([comms, custSales]) => {
       setDrawerCallLogs(comms.map((cl: any) => ({
         id: cl.id,
@@ -217,6 +217,15 @@ export const CustomerListView: React.FC<CustomerListViewProps> = ({
 
   const customerSales = sales.filter(sale => sale.customerId === selectedCustomer?.id)
     .sort((a, b) => Date.parse(b.saleDate) - Date.parse(a.saleDate));
+
+  const purchaseHistory = useMemo(() => {
+    const byId = new Map<string, ProductSale>();
+    for (const sale of customerSales) byId.set(sale.id, sale);
+    for (const sale of drawerSales) byId.set(sale.id, sale);
+    return Array.from(byId.values())
+      .sort((a, b) => Date.parse(b.saleDate) - Date.parse(a.saleDate));
+  }, [customerSales, drawerSales]);
+
   const businessFields = [
     { key: 'tinNumber', label: 'TIN number' },
     { key: 'subCity', label: 'Sub-city' },
@@ -593,15 +602,15 @@ export const CustomerListView: React.FC<CustomerListViewProps> = ({
             {activeDetailTab === 'purchaseHistory' && (
               <div className="p-4 space-y-3">
                 <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>Lifetime spent includes confirmed purchases only. Cancelled purchases are excluded.</p>
-                {drawerLoading ? (
+                {drawerLoading && purchaseHistory.length === 0 ? (
                   <p className="text-xs text-zinc-500 italic py-6 text-center">Loading purchase history...</p>
-                ) : drawerSales.length === 0 ? (
+                ) : purchaseHistory.length === 0 ? (
                   <p className="text-xs text-zinc-500 italic py-6 text-center">No purchases recorded yet.</p>
                 ) : (
-                  drawerSales.map(sale => (
+                  purchaseHistory.map(sale => (
                     <div key={sale.id} className={`rounded-lg border p-3 space-y-2 ${isDark ? 'border-zinc-800 bg-zinc-950/40' : 'border-slate-200 bg-slate-50'}`}>
                       <div className="flex items-start justify-between gap-2 text-xs">
-                        <span className="font-semibold">{products.find(product => product.id === sale.itemId)?.itemName || `Unavailable product (${sale.itemId})`}</span>
+                        <span className="font-semibold">{sale.itemName || products.find(product => product.id === sale.itemId)?.itemName || `Unavailable product (${sale.itemId})`}</span>
                         <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${sale.status === 'cancelled' ? 'bg-red-950/60 text-red-400' : 'bg-emerald-950/60 text-emerald-300'}`}>
                           {sale.status === 'cancelled' ? 'Cancelled' : 'Confirmed'}
                         </span>

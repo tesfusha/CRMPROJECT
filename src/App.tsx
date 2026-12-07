@@ -28,7 +28,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { AiCopilotDrawer } from './components/AiCopilotDrawer';
 import { SystemHelpModal } from './components/SystemHelpModal';
 import { callAutomation, afterSalesReminder, requiresFollowUp } from './services/followUpService';
-import { getCustomers, getCommunications, getProducts, getNotifications, getSales, getFollowUpReminders, logCommunication, recordSale, createCustomer, updateCustomer } from './services/api';
+import { getCustomers, getCommunications, getProducts, getNotifications, getSales, getFollowUpReminders, logCommunication, recordSale, createCustomer, updateCustomer, createNotification, markNotificationAsRead as apiMarkNotificationAsRead, markAllNotificationsRead as apiMarkAllNotificationsRead, isUuid } from './services/api';
 import { useRealtimeSync } from './hooks/useRealtimeSync';
 
 export function App() {
@@ -347,6 +347,29 @@ export function App() {
     toastTimersRef.current.set(id, timer);
   }, [dismissToast]);
 
+  const pushNotification = useCallback((notif: Omit<Notification, 'id' | 'createdAt' | 'read' | 'recipientUserId'> & Partial<Pick<Notification, 'recipientUserId'>>) => {
+    const local: Notification = {
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      recipientUserId: notif.recipientUserId || currentUser.id,
+      type: notif.type,
+      title: notif.title,
+      message: notif.message,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    setNotifications(prev => [local, ...prev]);
+    createNotification({
+      title: notif.title,
+      message: notif.message,
+      notification_type: notif.type === 'system' || notif.type === 'complaint' || notif.type === 'mention' || notif.type === 'after_sales'
+        ? notif.type
+        : 'system',
+    }).catch(err => {
+      console.error('createNotification failed:', err);
+    });
+    return local;
+  }, [currentUser.id]);
+
   // Auto-reassignment logic
   const checkAndTriggerReassignment = useCallback((customer: Customer, saleBranchId: string): Customer | null => {
     const currentMainBranchId = customer.mainBranchId;
@@ -375,16 +398,12 @@ export function App() {
       // Create notification for new branch manager
       const newBranchManager = users.find(u => u.branchId === saleBranchId && (u.role === 'Branch Manager' || u.role === 'Admin'));
       if (newBranchManager) {
-        const newNotification: Notification = {
-          id: 'n_' + Date.now(),
+        pushNotification({
           recipientUserId: newBranchManager.id,
-          type: 'branch_reassignment',
+          type: 'system',
           title: '🎉 Customer Reassigned',
           message: `${customer.customerName} is now one of ${newBranch?.name}'s customers after 5 consecutive purchases.`,
-          read: false,
-          createdAt: now,
-        };
-        setNotifications(prev => [newNotification, ...prev]);
+        });
       }
 
       // Optional: notify old branch manager
@@ -448,26 +467,22 @@ export function App() {
       ));
     }
     // Activity Notification
-    const notif: Notification = {
-      id: 'n_' + Date.now(),
-      recipientUserId: currentUser.id,
+    pushNotification({
       type: 'system',
       title: '💰 New Sale Recorded',
       message: `${updatedCust?.customerName || 'Customer'} purchased items for ${newSale.saleAmount.toLocaleString()} ETB.`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notif, ...prev]);
+    });
     addToast(`New sale recorded: ${newSale.saleAmount.toLocaleString()} ETB`, 'success');
 
     try {
       const salePayload = {
-        product_id: newSale.itemId,
-        product_name: product?.itemName || 'Equipment',
+        product_id: isUuid(newSale.itemId) ? newSale.itemId : null,
+        product_name: product?.itemName || (newSale as any).itemName || 'Printing Equipment',
         branch_name: customer?.branchId === 'b3' ? 'Piassa Branch' : customer?.branchId === 'b2' ? 'Mexico Branch' : 'Bole Branch',
         sales_rep_id: currentUser.id,
         sales_rep_name: currentUser.name,
         quantity: newSale.quantity,
+        unit_price_etb: product?.itemPrice || Math.round((newSale.saleAmount || 0) / Math.max(1, newSale.quantity)),
         sale_amount_etb: newSale.saleAmount,
         sale_code: newSale.id,
         delivery_ticket_id: newSale.deliveryTicketId || null,
@@ -487,25 +502,35 @@ export function App() {
         destination_city: newSale.destinationCity || null,
       };
 
-      if (customer) {
-        recordSale({ customer_id: customer.id, ...salePayload })
-          .catch(err => console.warn('Supabase recordSale offline fallback:', err));
+      const persistSaleForCustomer = (uuid: string) => {
+        recordSale({ customer_id: uuid, ...salePayload })
+          .catch(err => {
+            console.error('Supabase recordSale failed:', err);
+            addToast('Sale saved locally but failed to sync to Supabase.', 'info');
+          });
+      };
+
+      if (customer && isUuid(customer.id)) {
+        persistSaleForCustomer(customer.id);
       } else {
+        const phone = customer?.phoneNumber || updatedCust?.phoneNumber || '';
         createCustomer({
-          name: updatedCust?.customerName || 'Unknown',
-          phone_number: updatedCust?.phoneNumber || '',
-          main_branch: updatedCust?.mainBranchId || 'Bole Branch',
+          name: customer?.customerName || updatedCust?.customerName || 'Unknown',
+          phone_number: phone,
+          main_branch: customer?.mainBranchId || updatedCust?.mainBranchId || 'Bole Branch',
         }).then(created => {
-          if (created?.id) {
-            setCustomers(prev => prev.map(c =>
-              c.id === newSale.customerId ? { ...c, id: created.id } : c
-            ));
-            setSales(prev => prev.map(s =>
-              s.id === newSale.id ? { ...s, customerId: created.id } : s
-            ));
-            recordSale({ customer_id: created.id, ...salePayload })
-              .catch(err => console.warn('Supabase recordSale offline fallback:', err));
-          }
+          if (!created?.id) return;
+          const remapId = created.id;
+          setCustomers(prev => prev.map(c =>
+            c.id === newSale.customerId || (phone && c.phoneNumber === phone) ? { ...c, id: remapId } : c
+          ));
+          setSales(prev => prev.map(s =>
+            s.id === newSale.id ? { ...s, customerId: remapId } : s
+          ));
+          setCallLogs(prev => prev.map(log =>
+            log.customerId === newSale.customerId ? { ...log, customerId: remapId } : log
+          ));
+          persistSaleForCustomer(remapId);
         }).catch(err => console.warn('Supabase createCustomer for sale offline fallback:', err));
       }
     } catch {}
@@ -521,7 +546,14 @@ export function App() {
     if (!targetCustomer) return;
     const automation = callAutomation(newLog, targetCustomer, users);
     setReminders(prev => [...prev, ...automation.reminders.filter(item => !prev.some(existing => existing.id === item.id))]);
-    setNotifications(prev => [...automation.notifications, ...prev]);
+    for (const autoNotif of automation.notifications) {
+      pushNotification({
+        recipientUserId: autoNotif.recipientUserId,
+        type: autoNotif.type,
+        title: autoNotif.title,
+        message: autoNotif.message,
+      });
+    }
     updatedCustomer = { ...updatedCustomer, lastContactedDate: newLog.dateTime };
     if (newCustomer) {
       setCustomers(prev => prev.some(c => c.id === newCustomer.id) ? prev : [...prev, newCustomer]);
@@ -534,16 +566,18 @@ export function App() {
       }));
     }
     const cust = customers.find(c => c.id === newLog.customerId) || newCustomer;
-    const notifLog: Notification = {
-      id: 'n_' + (Date.now() + 1),
-      recipientUserId: currentUser.id,
+    if (newCustomer) {
+      pushNotification({
+        type: 'system',
+        title: '👤 Client Added',
+        message: `New printing client added: ${newCustomer.customerName}.`,
+      });
+    }
+    pushNotification({
       type: 'system',
       title: '📞 Call Logged',
       message: `Call logged for ${cust?.customerName || 'Client'}: ${newLog.purpose} (${newLog.durationMinutes}m).`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notifLog, ...prev]);
+    });
     addToast(`Call Logged — ${cust?.customerName || 'Client'}: ${newLog.callStatus || newLog.purpose} (${newLog.durationMinutes}m)`, 'success');
 
     const commPayload = {
@@ -582,28 +616,30 @@ export function App() {
             log.customerId === newCustomer.id ? { ...log, customerId: created.id } : log
           ));
           logCommunication({ ...commPayload, customer_id: created.id })
-            .catch(err => console.warn('Supabase logCommunication offline fallback:', err));
+            .catch(err => {
+              console.error('Supabase logCommunication failed:', err);
+              addToast('Call saved locally but failed to sync to Supabase.', 'info');
+            });
         }
-      }).catch(err => console.warn('Supabase createCustomer offline fallback:', err));
+      }).catch(err => {
+        console.error('Supabase createCustomer failed:', err);
+        addToast('New client saved locally but failed to sync to Supabase.', 'info');
+      });
     } else {
-      try {
-        logCommunication(commPayload).catch(err => console.warn('Supabase logCommunication offline fallback:', err));
-      } catch {}
+      logCommunication(commPayload).catch(err => {
+        console.error('Supabase logCommunication failed:', err);
+        addToast('Call saved locally but failed to sync to Supabase.', 'info');
+      });
     }
   };
 
   const handleAddCustomer = (newCust: Customer) => {
     setCustomers(prev => [newCust, ...prev]);
-    const notif: Notification = {
-      id: 'n_' + Date.now(),
-      recipientUserId: currentUser.id,
+    pushNotification({
       type: 'system',
       title: '👤 Client Added',
       message: `New printing client added: ${newCust.customerName}.`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notif, ...prev]);
+    });
     addToast(`Added client ${newCust.customerName}`, 'success');
 
     try {
@@ -628,16 +664,11 @@ export function App() {
 
   const handleUpdateCustomer = (updatedCust: Customer) => {
     setCustomers(prev => prev.map(c => c.id === updatedCust.id ? updatedCust : c));
-    const notif: Notification = {
-      id: 'n_' + Date.now(),
-      recipientUserId: currentUser.id,
+    pushNotification({
       type: 'system',
       title: '✏️ Client Updated',
       message: `Updated profile for ${updatedCust.customerName}.`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notif, ...prev]);
+    });
 
     try {
       updateCustomer(updatedCust.id, {
@@ -669,16 +700,11 @@ export function App() {
     setCallLogs(prev => prev.filter(cl => cl.customerId !== customerId));
     setReminders(prev => prev.filter(reminder => reminder.customerId !== customerId));
     if (selectedCustomerForDetail?.id === customerId) setSelectedCustomerForDetail(null);
-    const notif: Notification = {
-      id: 'n_' + Date.now(),
-      recipientUserId: currentUser.id,
+    pushNotification({
       type: 'system',
       title: '🗑️ Client Deleted',
       message: `Removed client ${cust?.customerName || customerId} from system.`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notif, ...prev]);
+    });
     addToast('Customer record deleted', 'info');
   };
 
@@ -691,16 +717,11 @@ export function App() {
       }
       return c;
     }));
-    const notif: Notification = {
-      id: 'n_' + Date.now(),
-      recipientUserId: currentUser.id,
+    pushNotification({
       type: 'system',
       title: '📊 Stage Changed',
       message: `${custName || 'Client'} stage updated to ${newStage}.`,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-    setNotifications(prev => [notif, ...prev]);
+    });
     addToast(`${custName || 'Client'} moved to ${newStage}`, 'success');
   };
   const handleSelectCustomer = (customer: Customer) => { setSelectedCustomerForDetail(customer); setActiveTab('customers'); };
@@ -716,6 +737,7 @@ export function App() {
   // Notification management
   const markNotificationRead = (notifId: string) => {
     setNotifications(prev => prev.map(n => n.id === notifId ? { ...n, read: true } : n));
+    apiMarkNotificationAsRead(notifId).catch(err => console.error('markNotificationAsRead failed:', err));
   };
   const unreadNotifCount = notifications.filter(n => !n.read && n.recipientUserId === currentUser.id).length;
 
@@ -756,6 +778,7 @@ export function App() {
               onMarkRead={markNotificationRead}
               onMarkAllRead={() => {
                 setNotifications(prev => prev.map(n => n.recipientUserId === currentUser.id ? { ...n, read: true } : n));
+                apiMarkAllNotificationsRead().catch(err => console.error('markAllNotificationsRead failed:', err));
               }}
               theme={theme}
             />

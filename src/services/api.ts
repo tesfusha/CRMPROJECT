@@ -1,5 +1,11 @@
 import { supabase } from '../lib/supabase';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value?: string | null): boolean {
+  return Boolean(value && UUID_RE.test(value));
+}
+
 // Helper to normalize phone numbers (e.g. +251... to 09...)
 function cleanPhone(raw: string): string {
   if (!raw) return '0900000000';
@@ -41,7 +47,6 @@ export async function createCustomer(input: any) {
     tin_number: input.tin_number || input.tinNumber || null,
     sub_city: input.sub_city || input.subCity || 'Addis Ababa',
     business_type: input.business_type || input.businessType || 'Commercial Print Shop',
-    preferred_channel: input.preferred_channel || input.preferredChannel || 'Telegram',
     priority: input.priority || input.leadPriority || 'Normal',
   };
 
@@ -53,6 +58,20 @@ export async function createCustomer(input: any) {
     .single();
 
   if (error) throw error;
+  return data;
+}
+
+export async function getCustomerByPhone(phone: string) {
+  const normalized = cleanPhone(phone);
+  const { data, error } = await supabase
+    .from('customers')
+    .select('*')
+    .eq('phone_number', normalized)
+    .maybeSingle();
+  if (error) {
+    console.error('getCustomerByPhone error:', error);
+    return null;
+  }
   return data;
 }
 
@@ -76,9 +95,6 @@ export async function updateCustomer(id: string, input: any) {
   }
   if (input.business_type || input.businessType) {
     payload.business_type = input.business_type || input.businessType;
-  }
-  if (input.preferred_channel || input.preferredChannel) {
-    payload.preferred_channel = input.preferred_channel || input.preferredChannel;
   }
   if (input.priority || input.leadPriority) {
     payload.priority = input.priority || input.leadPriority;
@@ -113,12 +129,13 @@ export async function getCommunications(limit = 100) {
 }
 
 export async function logCommunication(input: any) {
+  const rawCustomerId = input.customer_id || input.customerId || null;
+  const rawProductId = input.product_id || null;
+  const rawRepId = input.sales_rep_id || input.repId || null;
+
   const payload = {
-    customer_id: input.customer_id || input.customerId,
-    customer_name: input.customer_name || input.customerName || null,
-    company_name: input.company_name || input.companyName || null,
-    phone_number: input.phone_number ? cleanPhone(input.phone_number) : null,
-    sales_rep_id: input.sales_rep_id || input.repId || null,
+    customer_id: isUuid(rawCustomerId) ? rawCustomerId : null,
+    sales_rep_id: rawRepId || null,
     sales_rep_name: input.sales_rep_name || input.rep || 'Dawit Bekele',
     branch_name: normalizeBranch(input.branch_name || input.branch || 'Bole Branch'),
     call_status: input.call_status || input.status || 'Sales',
@@ -126,8 +143,7 @@ export async function logCommunication(input: any) {
     duration_seconds: input.duration_seconds || (input.duration ? Number(input.duration) * 60 : 300),
     customer_type: input.customer_type || 'Old',
     lead_source: input.lead_source || 'Telegram',
-    product_id: input.product_id || null,
-    product_name: input.product_name || null,
+    product_id: isUuid(rawProductId) ? rawProductId : null,
     unlisted_product_name: input.unlisted_product_name || null,
     is_unlisted_product: Boolean(input.is_unlisted_product),
     price_feedback: input.price_feedback || 'accepted',
@@ -143,7 +159,10 @@ export async function logCommunication(input: any) {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error('logCommunication error:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -158,12 +177,20 @@ export async function getCustomerCommunications(customerId: string) {
 }
 
 export async function getCustomerSales(customerId: string) {
+  return getCustomerPurchases(customerId);
+}
+
+export async function getCustomerPurchases(customerId: string) {
+  if (!isUuid(customerId)) return [];
   const { data, error } = await supabase
     .from('purchases')
     .select('*')
     .eq('customer_id', customerId)
     .order('created_at', { ascending: false });
-  if (error) throw error;
+  if (error) {
+    console.error('Error fetching customer purchases:', error);
+    return [];
+  }
   return data || [];
 }
 
@@ -182,34 +209,33 @@ export async function getSales(limit = 200) {
 }
 
 export async function recordSale(input: any) {
+  const customerId = input.customer_id || input.customerId;
+  if (!isUuid(customerId)) {
+    throw new Error(`recordSale requires a Supabase customer UUID (got: ${customerId})`);
+  }
+  const rawProductId = input.product_id || input.itemId || null;
   const payload = {
-    customer_id: input.customer_id || input.customerId,
-    customer_name: input.customer_name || input.customerName || null,
-    product_id: input.product_id || input.itemId || null,
+    customer_id: customerId,
+    product_id: isUuid(rawProductId) ? rawProductId : null,
     product_name: input.product_name || input.itemName || 'Printing Equipment',
-    product_code: input.product_code || null,
     branch_name: normalizeBranch(input.branch_name || input.branch || 'Bole Branch'),
     sales_rep_id: input.sales_rep_id || null,
     sales_rep_name: input.sales_rep_name || input.rep || 'Dawit Bekele',
     quantity: Number(input.quantity) || 1,
-    unit_price_etb: Number(input.unit_price_etb || input.price || input.itemPrice) || 0,
     sale_amount_etb: Number(input.sale_amount_etb || input.saleAmount || input.amount) || 0,
     fulfillment_type: input.fulfillment_type || input.fulfillmentType || 'pickup',
     delivery_scope: input.delivery_scope || input.deliveryScope || null,
     delivery_channel: input.delivery_channel || input.deliveryChannel || null,
     addis_delivery_type: input.addis_delivery_type || input.addisDeliveryType || null,
     destination_city: input.destination_city || input.destinationCity || 'Addis Ababa',
-    sub_city: input.sub_city || input.subCity || null,
     dispatch_hub: input.dispatch_hub || input.dispatchHub || 'Bole Branch',
     vehicle_type: input.vehicle_type || input.vehicleType || null,
     vehicle_plate_number: input.vehicle_plate_number || input.vehiclePlateNumber || input.plate || null,
     driver_name: input.driver_name || input.driverName || null,
     driver_phone: input.driver_phone || input.driverPhone ? cleanPhone(input.driver_phone || input.driverPhone) : null,
     outsourced_provider: input.outsourced_provider || input.outsourcedProvider || null,
-    delivery_fee_paid_by: input.delivery_fee_paid_by || input.deliveryFeePaidBy || 'customer',
     regional_carrier: input.regional_carrier || input.regionalCarrier || null,
     waybill_tracking_number: input.waybill_tracking_number || input.waybillTrackingNumber || null,
-    cargo_ticket_number: input.cargo_ticket_number || input.ticketNumber || null,
     sale_code: input.sale_code || input.id || null,
     delivery_ticket_code: input.delivery_ticket_code || input.deliveryTicketId || null,
     delivery_ticket_id: input.delivery_ticket_id || input.deliveryTicketId || null,
@@ -221,7 +247,10 @@ export async function recordSale(input: any) {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error('recordSale error:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -263,12 +292,48 @@ export async function getNotifications(limit = 30) {
   return data || [];
 }
 
+const NOTIFICATION_TYPES = new Set(['system', 'complaint', 'streak_transfer', 'mention', 'after_sales']);
+
+export async function createNotification(input: {
+  title: string;
+  message: string;
+  notification_type?: string;
+  target_role?: string;
+  link?: string | null;
+}) {
+  const notification_type = NOTIFICATION_TYPES.has(input.notification_type || '')
+    ? input.notification_type
+    : 'system';
+  const payload = {
+    title: input.title,
+    message: input.message,
+    notification_type,
+    target_role: input.target_role || 'all',
+    link: input.link || null,
+    is_read: false,
+  };
+  const { data, error } = await supabase
+    .from('app_notifications')
+    .insert([payload])
+    .select()
+    .single();
+  if (error) {
+    console.error('createNotification error:', error);
+    throw error;
+  }
+  return data;
+}
+
 export async function markNotificationAsRead(id: string) {
+  if (!isUuid(id)) return;
   const { error } = await supabase
     .from('app_notifications')
     .update({ is_read: true })
     .eq('id', id);
-  if (error) throw error;
+  if (error) {
+    console.error('markNotificationAsRead error:', error);
+    throw error;
+  }
 }
 
 export async function markAllNotificationsRead() {
@@ -276,5 +341,8 @@ export async function markAllNotificationsRead() {
     .from('app_notifications')
     .update({ is_read: true })
     .eq('is_read', false);
-  if (error) throw error;
+  if (error) {
+    console.error('markAllNotificationsRead error:', error);
+    throw error;
+  }
 }

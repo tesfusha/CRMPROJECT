@@ -3,23 +3,13 @@ import { Customer, CallLog, ProductSale, Branch, AISummary, AIForecast } from '.
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent';
 
 export function getGeminiApiKey(): string {
-  const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  const storedKey = localStorage.getItem('ttm_crm_gemini_api_key');
-  // Auto-save env key to localStorage so it persists across sessions
-  if (envKey && !storedKey) {
-    localStorage.setItem('ttm_crm_gemini_api_key', envKey);
-    return envKey;
-  }
-  return storedKey || envKey || '';
-}
-
-export function setGeminiApiKey(key: string): void {
-  localStorage.setItem('ttm_crm_gemini_api_key', key);
+  localStorage.removeItem('ttm_crm_gemini_api_key');
+  return (import.meta as any).env?.VITE_GEMINI_API_KEY || '';
 }
 
 async function callGemini(prompt: string, opts?: { json?: boolean; temperature?: number }): Promise<string> {
   const apiKey = getGeminiApiKey();
-  if (!apiKey) throw new Error('Gemini API key not configured');
+  if (!apiKey) throw new Error('Gemini API key missing (VITE_GEMINI_API_KEY)');
 
   const response = await fetch(GEMINI_ENDPOINT, {
     method: 'POST',

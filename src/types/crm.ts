@@ -156,6 +156,7 @@ export interface ProductSale {
   deliveryTicketId?: string;
   customerId: string;
   itemId: string;
+  itemName?: string;
   quantity: number;
   saleDate: string;
   saleAmount: number;

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Branch, User, Label } from '../types/crm';
-import { Settings, Building2, Shield, Plus, UserPlus, Tag, ArrowRightLeft, Brain, Key, Check } from 'lucide-react';
-import { getGeminiApiKey, setGeminiApiKey } from '../services/aiService';
+import { Settings, Building2, Shield, Plus, UserPlus, Tag, ArrowRightLeft } from 'lucide-react';
 
 interface SettingsViewProps {
   branches: Branch[];
@@ -29,10 +28,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [newUserBranchId, setNewUserBranchId] = useState(branches[0]?.id || 'b1');
   const [newLabelName, setNewLabelName] = useState('');
   const [newLabelColor, setNewLabelColor] = useState('#F59E0B');
-
-  // Gemini API Key state
-  const [apiKeyInput, setApiKeyInput] = useState(getGeminiApiKey());
-  const [apiKeySaved, setApiKeySaved] = useState(false);
 
   const cardBg = isDark ? 'bg-[#18181b] border-zinc-800/60' : 'bg-white border-slate-200';
   const cardText = isDark ? 'text-zinc-100' : 'text-slate-900';
@@ -76,18 +71,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setNewLabelName('');
   };
 
-  const handleSaveApiKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    setGeminiApiKey(apiKeyInput.trim());
-    setApiKeySaved(true);
-    setTimeout(() => setApiKeySaved(false), 3000);
-  };
-
   return (
     <div className="space-y-6">
       <div className={`p-6 rounded-2xl border ${cardBg}`}>
         <h2 className={`text-xl font-bold ${cardText}`}>Settings, Branches & AI Integration</h2>
-        <p className={`text-sm mt-0.5 ${subText}`}>Configure branch offices, manage roles, labels, and configure your Gemini AI Assistant API key.</p>
+        <p className={`text-sm mt-0.5 ${subText}`}>Configure branch offices, manage roles, and labels.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -189,40 +177,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </select>
             </div>
             <button type="submit" className={`w-full py-2.5 ${primaryBtn} rounded-xl text-xs font-medium flex items-center justify-center gap-1.5`}><UserPlus className="w-3.5 h-3.5" /> <span>Create User Account</span></button>
-          </form>
-        </div>
-
-        {/* Gemini AI Assistant Configuration */}
-        <div className={`p-6 rounded-2xl border ${cardBg} space-y-4`}>
-          <div className="flex items-center gap-3 pb-3 border-b border-zinc-800/60">
-            <Brain className="w-5 h-5 text-amber-400" />
-            <h3 className="font-bold text-white">Gemini AI Assistant Configuration</h3>
-          </div>
-          <p className={`text-xs ${subText} leading-relaxed`}>
-            Enable AI call summaries, follow-up recommendations, and sales forecasting by providing your Gemini API key.
-          </p>
-          <form onSubmit={handleSaveApiKey} className="space-y-3 pt-2">
-            <div>
-              <label className="block text-xs font-bold uppercase text-zinc-400 mb-1">Gemini API Key</label>
-              <div className="relative">
-                <Key className="w-4 h-4 text-zinc-500 absolute left-3 top-3" />
-                <input
-                  type="password"
-                  value={apiKeyInput}
-                  onChange={(e) => setApiKeyInput(e.target.value)}
-                  placeholder="Enter Gemini API Key..."
-                  className={`w-full ${inputBg} border rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-600 font-mono`}
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              {apiKeySaved ? (
-                <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1"><Check className="w-3.5 h-3.5" /> API Key Saved Securely</span>
-              ) : (
-                <span className="text-[11px] text-zinc-500">Stored securely in local browser storage.</span>
-              )}
-              <button type="submit" className={`px-4 py-2 ${primaryBtn} rounded-xl text-xs font-semibold shadow-sm`}>Save API Key</button>
-            </div>
           </form>
         </div>
 

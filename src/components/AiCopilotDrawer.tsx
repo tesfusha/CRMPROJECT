@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, X, Send, Bot, User as UserIcon, RefreshCw, AlertTriangle, Package, Calendar, FileText, Copy, Check, Trash2 } from 'lucide-react';
 import { Customer, CallLog, ProductItem, Branch, User } from '../types/crm';
-import { askAbe, cleanAbeText, getGeminiApiKey } from '../services/aiService';
+import { askAbe, cleanAbeText } from '../services/aiService';
 
 interface AiCopilotDrawerProps {
   isOpen: boolean;
@@ -52,7 +52,6 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const apiKeyConfigured = Boolean(getGeminiApiKey());
   const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   const handleCopy = (text: string, id: string) => {
@@ -158,7 +157,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
       const errorMsg: Message = {
         id: 'err_' + Date.now(),
         sender: 'ai',
-        text: 'Sorry, I encountered an issue connecting to Gemini. Please check your API key in settings.',
+        text: 'Sorry, I encountered an issue connecting to Gemini. Please try again shortly.',
         timestamp: now(),
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -206,12 +205,6 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({
             </button>
           </div>
         </div>
-
-        {!apiKeyConfigured && (
-          <div className="mx-4 mt-3 p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-[11px] text-amber-300">
-            Gemini API Key not set. Using built-in local fallback responses.
-          </div>
-        )}
 
         {/* Scrollable Thread */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
