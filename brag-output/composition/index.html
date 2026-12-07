@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>TTM CRM — Brag Video</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #09090b;
+      }
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #d4d4d8;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #09090b;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .scene-inner {
+        position: absolute;
+        inset: 0;
+        background: #09090b;
+      }
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+        background-size: 64px 64px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .bg-glow {
+        position: absolute;
+        width: 900px;
+        height: 900px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0) 70%);
+        pointer-events: none;
+      }
+      .bg-glow-teal {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(15, 118, 110, 0.16) 0%, rgba(15, 118, 110, 0) 70%);
+        pointer-events: none;
+      }
+      .ghost {
+        position: absolute;
+        font-weight: 700;
+        font-size: 220px;
+        letter-spacing: -0.06em;
+        color: #5d5d5f;
+        white-space: nowrap;
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+      }
+      .accent-bar {
+        display: block;
+        width: 120px;
+        height: 6px;
+        background: #f59e0b;
+        border-radius: 999px;
+      }
+      .mono {
+        font-family: monospace;
+      }
+
+      /* Scene 1 — hook */
+      .hook-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 120px 160px;
+        gap: 28px;
+      }
+      .hook-kicker {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #f59e0b;
+        opacity: 0;
+      }
+      .hook-line {
+        font-size: 118px;
+        font-weight: 700;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+        color: #ffffff;
+        opacity: 0;
+      }
+      .hook-line em {
+        font-style: normal;
+        color: #f59e0b;
+      }
+      .hook-meta {
+        position: absolute;
+        right: 96px;
+        bottom: 72px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        font-size: 18px;
+        color: #b8b8c0;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+      .hook-meta .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+      }
+
+      /* Shared app chrome */
+      .app-shell {
+        position: absolute;
+        inset: 72px 80px;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+      }
+      .side {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 18px;
+        padding: 28px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #0f766e;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 14px;
+        border-radius: 12px;
+        font-size: 20px;
+        color: #b8b8c0;
+        background: transparent;
+      }
+      .nav-item.active {
+        background: rgba(245, 158, 11, 0.12);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .nav-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: currentColor;
+        opacity: 0.7;
+      }
+      .main-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 16px;
+        padding: 18px 28px;
+      }
+      .topbar h2 {
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .branch-pills {
+        display: flex;
+        gap: 10px;
+      }
+      .pill {
+        font-size: 16px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid #3f3f46;
+        color: #b8b8c0;
+        background: #1c1c1f;
+      }
+      .pill.on {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #f59e0b;
+      }
+
+      /* Scene 2 — incoming call widget */
+      .widget-stage {
+        position: absolute;
+        inset: 72px 80px;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 28px;
+        align-items: stretch;
+      }
+      .call-card {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 20px;
+        padding: 36px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .call-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #f59e0b, transparent 70%);
+      }
+      .call-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #fff;
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .call-title .badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(245, 158, 11, 0.15);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        display: grid;
+        place-items: center;
+        color: #f59e0b;
+        font-size: 22px;
+      }
+      .field-label {
+        font-size: 16px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #b8b8c0;
+        margin-bottom: 8px;
+      }
+      .field {
+        background: #101010;
+        border: 2px solid #3f3f46;
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 28px;
+        color: #f4f4f5;
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .field.focused {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+      }
+      .field .caret {
+        display: inline-block;
+        width: 3px;
+        height: 32px;
+        background: #f59e0b;
+        margin-left: 2px;
+        opacity: 0;
+      }
+      .phone-ch {
+        opacity: 0;
+      }
+      .match-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 12px;
+        padding: 14px 18px;
+        opacity: 0;
+      }
+      .match-chip strong {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        display: block;
+      }
+.match-chip span {
+        color: #b8b8c0;
+        font-size: 17px;
+      }
+      .match-chip .ok {
+        color: #10b981;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .product-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: #1c1c1f;
+        border: 2px solid #27272a;
+        border-radius: 14px;
+        padding: 18px 20px;
+        opacity: 0;
+      }
+      .product-row.selected {
+        border-color: rgba(245, 158, 11, 0.55);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+      }
+      .product-row .name {
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .product-row .sku {
+        color: #b8b8c0;
+        font-size: 16px;
+        margin-top: 4px;
+      }
+      .product-row .price {
+        color: #f59e0b;
+        font-size: 26px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .qty-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 20px;
+        color: #b8b8c0;
+        opacity: 0;
+      }
+      .qty-line b {
+        color: #fff;
+        font-size: 24px;
+      }
+      .record-btn {
+        margin-top: auto;
+        background: #f59e0b;
+        color: #09090b;
+        border: none;
+        border-radius: 12px;
+        padding: 20px 24px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: default;
+        text-align: center;
+        opacity: 0;
+        transform-origin: center center;
+      }
+      .cursor {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-radius: 50% 50% 50% 4px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+      .cursor::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: inherit;
+        background: #09090b;
+        opacity: 0.15;
+      }
+
+      /* result panel scene 2 */
+      .result-panel {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 20px;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-kicker {
+        font-size: 18px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #b8b8c0;
+        opacity: 0;
+      }
+      .result-head {
+        font-size: 64px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        opacity: 0;
+      }
+      .sale-code {
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: 14px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 2px solid #f59e0b;
+        color: #f59e0b;
+        border-radius: 14px;
+        padding: 22px 28px;
+        font-size: 52px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        opacity: 0;
+        box-shadow: 0 0 40px rgba(245, 158, 11, 0.15);
+      }
+      .sale-code .tag {
+        font-size: 16px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #b8b8c0;
+        font-weight: 700;
+      }
+      .sync-line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        color: #b8b8c0;
+        opacity: 0;
+      }
+      .sync-line i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 14px rgba(16, 185, 129, 0.9);
+        display: inline-block;
+      }
+      .scene-caption {
+        position: absolute;
+        left: 80px;
+        bottom: 36px;
+        font-size: 20px;
+        color: #b8b8c0;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+
+      /* Scene 3 — automation */
+      .auto-stage {
+        position: absolute;
+        inset: 90px 100px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+        align-items: stretch;
+      }
+      .auto-card {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 20px;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .auto-card h3 {
+        color: #fff;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        opacity: 0;
+      }
+      .auto-card .sub {
+        color: #b8b8c0;
+        font-size: 22px;
+        opacity: 0;
+      }
+      .streak-track {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .streak-pip {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #1c1c1f;
+        border: 2px solid #3f3f46;
+        display: grid;
+        place-items: center;
+        color: #a1a1aa;
+        font-size: 28px;
+        font-weight: 700;
+        opacity: 0;
+      }
+      .streak-pip.lit {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: #f59e0b;
+        color: #f59e0b;
+      }
+      .streak-arrow {
+        color: #b8b8c0;
+        font-size: 28px;
+        opacity: 0;
+      }
+      .streak-big {
+        font-size: 120px;
+        font-weight: 700;
+        color: #fff;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        opacity: 0;
+      }
+      .streak-big span {
+        color: #f59e0b;
+      }
+      .toast {
+        margin-top: auto;
+        background: #1c1c1f;
+        border: 2px solid rgba(245, 158, 11, 0.55);
+        border-radius: 14px;
+        padding: 20px 22px;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        opacity: 0;
+      }
+      .toast .icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(245, 158, 11, 0.18);
+        display: grid;
+        place-items: center;
+        color: #f59e0b;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .toast strong {
+        display: block;
+        color: #fff;
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+      .toast p {
+        color: #b8b8c0;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+      .reminder {
+        background: rgba(15, 118, 110, 0.1);
+        border: 2px solid rgba(15, 118, 110, 0.55);
+        border-radius: 14px;
+        padding: 24px;
+        opacity: 0;
+        margin-top: auto;
+      }
+      .reminder .label {
+        font-size: 16px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #5eead4;
+        margin-bottom: 10px;
+      }
+      .reminder .title {
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .reminder .body {
+        color: #b8b8c0;
+        font-size: 18px;
+        line-height: 1.4;
+      }
+      .reminder .due {
+        margin-top: 16px;
+        display: inline-flex;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.25);
+        color: #99f6e4;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .auto-headline {
+        position: absolute;
+        left: 100px;
+        top: 36px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #f59e0b;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+
+      /* Scene 4 — inventory */
+      .inv-stage {
+        position: absolute;
+        inset: 80px 100px;
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 40px;
+        align-items: center;
+      }
+      .inv-copy h2 {
+        font-size: 72px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+      .inv-copy h2 em {
+        font-style: normal;
+        color: #f59e0b;
+      }
+      .inv-copy p {
+        font-size: 26px;
+        color: #b8b8c0;
+        line-height: 1.4;
+        max-width: 520px;
+        opacity: 0;
+      }
+      .inv-stats {
+        display: flex;
+        gap: 18px;
+        margin-top: 36px;
+        opacity: 0;
+      }
+      .inv-stat {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 16px;
+        padding: 20px 24px;
+        min-width: 160px;
+      }
+      .inv-stat b {
+        display: block;
+        color: #fff;
+        font-size: 44px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.03em;
+      }
+      .inv-stat span {
+        color: #b8b8c0;
+        font-size: 16px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .inv-table {
+        background: #141414;
+        border: 2px solid #27272a;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+        position: relative;
+      }
+.inv-table .thead {
+        display: grid;
+        grid-template-columns: 1.6fr 0.7fr 0.7fr;
+        gap: 12px;
+        padding: 18px 28px;
+        background: #1c1c1f;
+        border-bottom: 2px solid #27272a;
+        color: #b8b8c0;
+        font-size: 16px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .inv-row {
+        display: grid;
+        grid-template-columns: 1.6fr 0.7fr 0.7fr;
+        gap: 12px;
+        align-items: center;
+        padding: 22px 28px;
+        border-bottom: 1px solid #27272a;
+        opacity: 0;
+      }
+      .inv-row:last-child {
+        border-bottom: none;
+      }
+      .inv-row .item {
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .inv-row .sku {
+        color: #b8b8c0;
+        font-size: 15px;
+        margin-top: 3px;
+      }
+      .inv-row .cat {
+        color: #d4d4d8;
+        font-size: 18px;
+      }
+      .stock-badge {
+        justify-self: end;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        color: #f59e0b;
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        min-width: 96px;
+        text-align: center;
+      }
+      .stock-badge.low {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.5);
+        color: #f87171;
+      }
+      .sync-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 80% 50%, rgba(245, 158, 11, 0.22), transparent 55%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .live-chip {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #34d399;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0;
+        z-index: 2;
+      }
+      .live-chip i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34d399;
+        box-shadow: 0 0 10px #34d399;
+      }
+
+      /* Scene 5 — outro */
+      .outro-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 28px;
+        padding: 80px;
+        z-index: 1;
+      }
+      .outro-mark {
+        width: 88px;
+        height: 88px;
+        border-radius: 24px;
+        background: #0f766e;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 36px;
+        font-weight: 700;
+        opacity: 0;
+        box-shadow: 0 0 60px rgba(15, 118, 110, 0.45);
+      }
+      .outro-name {
+        font-size: 148px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        opacity: 0;
+      }
+      .outro-name span {
+        color: #f59e0b;
+      }
+      .outro-tag {
+        font-size: 44px;
+        font-weight: 700;
+        color: #d4d4d8;
+        letter-spacing: -0.02em;
+        opacity: 0;
+      }
+      .outro-url {
+        font-size: 26px;
+        color: #b8b8c0;
+        letter-spacing: 0.08em;
+        opacity: 0;
+        padding: 12px 22px;
+        border: 2px solid #3f3f46;
+        border-radius: 999px;
+        background: #141414;
+      }
+      .outro-rule {
+        width: 180px;
+        height: 4px;
+        background: #f59e0b;
+        border-radius: 999px;
+        opacity: 0;
+        transform-origin: center center;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-at0g" id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <!-- Scene 1: Hook 0–3.2s -->
+      <section data-hf-id="hf-skul" id="scene1" class="clip" data-start="0" data-duration="3.3" data-track-index="0" data-layout-allow-overlap="">
+        <div data-hf-id="hf-bbya" class="scene-inner" id="s1-inner">
+          <div data-hf-id="hf-yqqm" class="bg-grid"></div>
+          <div data-hf-id="hf-hkul" class="bg-glow" id="s1-glow" style="left: -180px; top: -220px"></div>
+          <div data-hf-id="hf-edpt" class="bg-glow-teal" id="s1-glow2" style="right: -120px; bottom: -200px"></div>
+          <div data-hf-id="hf-t6l9" class="ghost" id="s1-ghost" style="left: 40px; bottom: 40px; color: #5d5d5f">TTM CRM</div>
+          <div data-hf-id="hf-jneo" class="hook-stage">
+            <div data-hf-id="hf-j89p" class="hook-kicker" id="s1-kicker" data-layout-allow-overlap="">Call Center · Sales Ops</div>
+            <div data-hf-id="hf-ol80" class="hook-line" id="s1-l1" data-layout-allow-overlap=""><em data-hf-id="hf-y242">3 Branches.</em></div>
+            <div data-hf-id="hf-r6f7" class="hook-line" id="s1-l2" data-layout-allow-overlap="">50+ Daily Calls.</div>
+            <div data-hf-id="hf-tazu" class="hook-line" id="s1-l3" data-layout-allow-overlap=""><em data-hf-id="hf-abzw">Zero Lost Orders.</em></div>
+            <div data-hf-id="hf-87wp" class="accent-bar" id="s1-bar" style="opacity: 0; margin-top: 12px"></div>
+          </div>
+          <div data-hf-id="hf-qnv3" class="hook-meta" id="s1-meta">
+            <span data-hf-id="hf-9gry" class="dot"></span>
+            <span data-hf-id="hf-je3f">Live on Supabase · Addis Ababa</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 2: Fast logging 2.95–8.2s -->
+      <section data-hf-id="hf-6zpf" id="scene2" class="clip" data-start="2.95" data-duration="5.3" data-track-index="1" data-layout-allow-overlap="">
+        <div data-hf-id="hf-eto4" class="scene-inner" id="s2-inner" style="opacity: 0">
+          <div data-hf-id="hf-kbsy" class="bg-grid"></div>
+          <div data-hf-id="hf-gqfl" class="bg-glow" style="right: -200px; top: -180px; opacity: 0.7"></div>
+          <div data-hf-id="hf-4acs" class="app-shell">
+            <aside data-hf-id="hf-xmw5" class="side" id="s2-side">
+              <div data-hf-id="hf-3ylu" class="brand"><span data-hf-id="hf-ig8e" class="brand-mark">T</span> TTM CRM</div>
+              <div data-hf-id="hf-ryez" class="nav-item active"><span data-hf-id="hf-abf2" class="nav-dot"></span> Dashboard</div>
+              <div data-hf-id="hf-4c2b" class="nav-item"><span data-hf-id="hf-lahe" class="nav-dot"></span> Incoming Call</div>
+              <div data-hf-id="hf-v3x2" class="nav-item"><span data-hf-id="hf-losf" class="nav-dot"></span> Customers</div>
+              <div data-hf-id="hf-gnmn" class="nav-item"><span data-hf-id="hf-m33g" class="nav-dot"></span> Sales</div>
+              <div data-hf-id="hf-wzal" class="nav-item"><span data-hf-id="hf-mheh" class="nav-dot"></span> Product Store</div>
+            </aside>
+            <div data-hf-id="hf-if7u" class="main-pane">
+              <div data-hf-id="hf-vd1n" class="topbar" id="s2-top">
+                <h2 data-hf-id="hf-y7hf">Log a sale in seconds.</h2>
+                <div data-hf-id="hf-vwof" class="branch-pills">
+                  <span data-hf-id="hf-63dn" class="pill on">Bole</span>
+                  <span data-hf-id="hf-ftrv" class="pill">Piassa</span>
+                  <span data-hf-id="hf-zoxr" class="pill">Mexico</span>
+                </div>
+              </div>
+              <div data-hf-id="hf-d6cv" class="widget-stage" style="position: relative; inset: auto; flex: 1; min-height: 0">
+                <div data-hf-id="hf-q0st" class="call-card" id="s2-card">
+                  <div data-hf-id="hf-k1mb" class="call-title">
+                    <span data-hf-id="hf-il7o" class="badge">☎</span>
+                    Incoming Call
+                  </div>
+                  <div data-hf-id="hf-yeow">
+                    <div data-hf-id="hf-szqs" class="field-label">Phone number</div>
+                    <div data-hf-id="hf-rfr5" class="field focused" id="s2-phone">
+                      <span data-hf-id="hf-16y3" class="phone-ch">0</span><span data-hf-id="hf-4rpc" class="phone-ch">9</span><span data-hf-id="hf-1l94" class="phone-ch">1</span><span data-hf-id="hf-kgts" class="phone-ch">1</span><span data-hf-id="hf-0ec1" class="phone-ch">2</span><span data-hf-id="hf-cvlx" class="phone-ch">2</span><span data-hf-id="hf-0sn2" class="phone-ch">3</span><span data-hf-id="hf-r7qa" class="phone-ch">3</span><span data-hf-id="hf-zlpz" class="phone-ch">4</span><span data-hf-id="hf-nohj" class="phone-ch">4</span><span data-hf-id="hf-yp8p" class="caret" id="s2-caret"></span>
+                    </div>
+                  </div>
+                  <div data-hf-id="hf-hvxr" class="match-chip" id="s2-match">
+                    <div data-hf-id="hf-y7yw">
+                      <strong data-hf-id="hf-u9zn">Ato Samuel Kebede</strong>
+                      <span data-hf-id="hf-ott7">Habesha Gift &amp; Print Shop · Bole Branch</span>
+                    </div>
+                    <div data-hf-id="hf-i1zq" class="ok">Matched</div>
+                  </div>
+                  <div data-hf-id="hf-x11t">
+                    <div data-hf-id="hf-jbjc" class="field-label">Product</div>
+                    <div data-hf-id="hf-07ay" class="product-row selected" id="s2-product">
+                      <div data-hf-id="hf-xfcu">
+                        <div data-hf-id="hf-5ns4" class="name">Double Mug Press</div>
+                        <div data-hf-id="hf-q57f" class="sku mono">MCH-001 · Machines</div>
+                      </div>
+                      <div data-hf-id="hf-pbzb" class="price">25,000 ETB</div>
+                    </div>
+                  </div>
+                  <div data-hf-id="hf-vcgp" class="qty-line" id="s2-qty">
+                    <span data-hf-id="hf-wp15">Quantity <b data-hf-id="hf-t4n0">1</b> · Outcome <b data-hf-id="hf-k2if">Sales</b></span>
+                    <span data-hf-id="hf-7qep">Total <b data-hf-id="hf-4kex" style="color: #f59e0b">25,000 ETB</b></span>
+                  </div>
+                  <div data-hf-id="hf-yriv" class="record-btn" id="s2-record">Record Sale</div>
+                  <div data-hf-id="hf-jfk6" class="cursor" id="s2-cursor"></div>
+                </div>
+                <div data-hf-id="hf-ysib" class="result-panel" id="s2-result">
+                  <div data-hf-id="hf-pkr1" class="result-kicker" id="s2-rk">Sale confirmed · synced live</div>
+                  <div data-hf-id="hf-16si" class="result-head" id="s2-rh">Sale recorded.<br data-hf-id="hf-x5px">Branch sees it too.</div>
+                  <div data-hf-id="hf-tqzm" class="sale-code" id="s2-code">
+                    <span data-hf-id="hf-u67i" class="tag">Code</span>
+                    <span data-hf-id="hf-s2x3" id="s2-code-text">TTM-SK7M</span>
+                  </div>
+                  <div data-hf-id="hf-m49z" class="sync-line" id="s2-sync"><i data-hf-id="hf-wt6k"></i> Supabase realtime · all 3 branches</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-hf-id="hf-920w" class="scene-caption" id="s2-cap">01 · Fast logging</div>
+        </div>
+      </section>
+
+      <!-- Scene 3: Automation 7.95–13.25s -->
+      <section data-hf-id="hf-f1el" id="scene3" class="clip" data-start="7.95" data-duration="5.35" data-track-index="2" data-layout-allow-overlap="">
+        <div data-hf-id="hf-3aoj" class="scene-inner" id="s3-inner" style="opacity: 0">
+          <div data-hf-id="hf-kq3z" class="bg-grid"></div>
+          <div data-hf-id="hf-gbo2" class="bg-glow" style="left: 20%; top: -280px"></div>
+          <div data-hf-id="hf-658y" class="bg-glow-teal" style="right: -100px; bottom: -180px"></div>
+          <div data-hf-id="hf-tkwe" class="auto-headline" id="s3-head">Supabase automation</div>
+          <div data-hf-id="hf-jx2o" class="auto-stage">
+            <div data-hf-id="hf-5iuk" class="auto-card">
+              <h3 data-hf-id="hf-pgze" id="s3-h1">5-purchase streak</h3>
+              <div data-hf-id="hf-k0nk" class="sub" id="s3-s1">Consecutive buys at Bole Branch reassign the customer — no manual tap.</div>
+              <div data-hf-id="hf-13sa" class="streak-big" id="s3-big"><span data-hf-id="hf-b67v" id="s3-count">3</span><span data-hf-id="hf-moml">/5</span></div>
+              <div data-hf-id="hf-x7d0" class="streak-track">
+                <div data-hf-id="hf-9m7o" class="streak-pip lit" id="s3-p1">3</div>
+                <div data-hf-id="hf-qe8h" class="streak-arrow" id="s3-a1">→</div>
+                <div data-hf-id="hf-5zyv" class="streak-pip" id="s3-p2">4</div>
+                <div data-hf-id="hf-hs3s" class="streak-arrow" id="s3-a2">→</div>
+                <div data-hf-id="hf-s5hb" class="streak-pip" id="s3-p3">5</div>
+              </div>
+              <div data-hf-id="hf-9u6f" class="toast" id="s3-toast">
+                <div data-hf-id="hf-2868" class="icon">✓</div>
+                <div data-hf-id="hf-w8fr">
+                  <strong data-hf-id="hf-yuy3">Customer Reassigned</strong>
+                  <p data-hf-id="hf-cavy">Reassigned: 5 consecutive purchases at Bole Branch</p>
+                </div>
+              </div>
+            </div>
+            <div data-hf-id="hf-iqmc" class="auto-card">
+              <h3 data-hf-id="hf-654x" id="s3-h2">30-day machine check-in</h3>
+              <div data-hf-id="hf-36e8" class="sub" id="s3-s2">Machine sales auto-schedule after-sales reminders.</div>
+              <div data-hf-id="hf-ese9" class="reminder" id="s3-rem">
+                <div data-hf-id="hf-w6b9" class="label">After-sales reminder</div>
+                <div data-hf-id="hf-gi2q" class="title">30-Day Machine Check-in: Double Mug Press</div>
+                <div data-hf-id="hf-8daq" class="body">Customer satisfaction check, technical review and consumable reorder.</div>
+                <div data-hf-id="hf-9p97" class="due">Due in 30 days · assigned rep</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: Inventory 12.95–17.25s -->
+      <section data-hf-id="hf-4732" id="scene4" class="clip" data-start="12.95" data-duration="4.35" data-track-index="3" data-layout-allow-overlap="">
+        <div data-hf-id="hf-rvye" class="scene-inner" id="s4-inner" style="opacity: 0">
+          <div data-hf-id="hf-l4f0" class="bg-grid"></div>
+          <div data-hf-id="hf-w8va" class="bg-glow" style="left: -220px; bottom: -240px"></div>
+          <div data-hf-id="hf-xwxg" class="inv-stage">
+            <div data-hf-id="hf-1ujp" class="inv-copy">
+              <h2 data-hf-id="hf-1irk" id="s4-h"><em data-hf-id="hf-0cbc">61 products.</em><br data-hf-id="hf-rsrt">Live across every branch.</h2>
+              <p data-hf-id="hf-id06" id="s4-p">Official catalog, stock counts, and sales write to the same Supabase tables — inventory stays honest.</p>
+              <div data-hf-id="hf-c2wu" class="inv-stats" id="s4-stats">
+                <div data-hf-id="hf-nhcw" class="inv-stat"><b data-hf-id="hf-yoni" id="s4-n1">61</b><span data-hf-id="hf-gnpb">SKUs</span></div>
+                <div data-hf-id="hf-wa6w" class="inv-stat"><b data-hf-id="hf-sc0y">3</b><span data-hf-id="hf-illh">Branches</span></div>
+                <div data-hf-id="hf-v39t" class="inv-stat"><b data-hf-id="hf-ab4c" id="s4-n2">0</b><span data-hf-id="hf-lr04">Lost orders</span></div>
+              </div>
+            </div>
+            <div data-hf-id="hf-q6q6" class="inv-table" id="s4-table">
+              <div data-hf-id="hf-v0hu" class="live-chip" id="s4-live"><i data-hf-id="hf-zeb8"></i> Live sync</div>
+              <div data-hf-id="hf-tvu4" class="sync-glow" id="s4-glow"></div>
+              <div data-hf-id="hf-oucc" class="inv-table thead">
+                <span data-hf-id="hf-2no0">Product</span><span data-hf-id="hf-b5wd">Category</span><span data-hf-id="hf-vytl">Stock</span>
+              </div>
+              <div data-hf-id="hf-232l" class="inv-row" id="s4-r1">
+                <div data-hf-id="hf-wmqs">
+                  <div data-hf-id="hf-w4zs" class="item">Double Mug Press</div>
+                  <div data-hf-id="hf-8q8q" class="sku mono">MCH-001</div>
+                </div>
+                <div data-hf-id="hf-a31a" class="cat">Machines</div>
+                <div data-hf-id="hf-e0z2" class="stock-badge low" data-stock="4">4</div>
+              </div>
+              <div data-hf-id="hf-616m" class="inv-row" id="s4-r2">
+                <div data-hf-id="hf-vftp">
+                  <div data-hf-id="hf-917r" class="item">Epson L805 Printer</div>
+                  <div data-hf-id="hf-94jr" class="sku mono">MCH-002</div>
+                </div>
+                <div data-hf-id="hf-5ebm" class="cat">Machines</div>
+                <div data-hf-id="hf-d5vq" class="stock-badge low" data-stock="2">2</div>
+              </div>
+              <div data-hf-id="hf-9zan" class="inv-row" id="s4-r3">
+                <div data-hf-id="hf-vu4q">
+                  <div data-hf-id="hf-zr0v" class="item">Magic Mug</div>
+                  <div data-hf-id="hf-nhes" class="sku mono">MUG-002</div>
+                </div>
+                <div data-hf-id="hf-srt8" class="cat">Mugs</div>
+                <div data-hf-id="hf-q8vk" class="stock-badge" data-stock="200">200</div>
+              </div>
+              <div data-hf-id="hf-dxeo" class="inv-row" id="s4-r4">
+                <div data-hf-id="hf-1043">
+                  <div data-hf-id="hf-fkl2" class="item">Dark Transfer Paper</div>
+                  <div data-hf-id="hf-3vm3" class="sku mono">PAP-001</div>
+                </div>
+                <div data-hf-id="hf-baan" class="cat">Papers</div>
+                <div data-hf-id="hf-zbaw" class="stock-badge" data-stock="40">40</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 5: Outro 16.95–20s -->
+      <section data-hf-id="hf-qpzg" id="scene5" class="clip" data-start="16.95" data-duration="3.05" data-track-index="4" data-layout-allow-overlap="" data-layout-allow-occlusion="">
+        <div data-hf-id="hf-crq5" class="scene-inner" id="s5-inner" style="opacity: 0">
+          <div data-hf-id="hf-liq1" class="bg-grid"></div>
+          <div data-hf-id="hf-gqje" class="bg-glow" id="s5-glow" style="left: 50%; top: 50%; margin-left: -450px; margin-top: -450px"></div>
+          <div data-hf-id="hf-tl39" class="ghost" id="s5-ghost" data-layout-allow-overlap="" style="left: 50%; top: 12%; margin-left: -280px; color: #5d5d5f">TTM</div>
+          <div data-hf-id="hf-s1pc" class="outro-stage">
+            <div data-hf-id="hf-f2bx" class="outro-mark" id="s5-mark" data-layout-allow-overlap="">T</div>
+            <div data-hf-id="hf-1662" class="outro-name" id="s5-name" data-layout-allow-overlap="">TTM <span data-hf-id="hf-ubs3">CRM</span></div>
+            <div data-hf-id="hf-zwu1" class="outro-rule" id="s5-rule"></div>
+            <div data-hf-id="hf-zbdt" class="outro-tag" id="s5-tag">Every call. Every branch. Zero chaos.</div>
+            <div data-hf-id="hf-e7as" class="outro-url" id="s5-url">crm-seven-pi-82.vercel.app</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audio: music bed -->
+      <audio data-hf-id="hf-ugs5" id="bg-music" data-start="0" data-duration="20" data-track-index="10" data-volume="0.35" data-fade-in="0.4" data-fade-out="0.8" src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"></audio>
+
+      <!-- SFX (sparse, motion-matched) -->
+      <audio data-hf-id="hf-0pnm" id="sfx-stat1" data-start="0.12" data-duration="0.14" data-track-index="11" data-volume="0.7" src="assets/sfx/impact/impactSoft_medium_000.ogg"></audio>
+      <audio data-hf-id="hf-o6y5" id="sfx-stat2" data-start="0.82" data-duration="0.2" data-track-index="12" data-volume="0.65" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio data-hf-id="hf-kgr0" id="sfx-stat3" data-start="1.52" data-duration="0.14" data-track-index="13" data-volume="0.75" src="assets/sfx/impact/impactSoft_medium_000.ogg"></audio>
+
+      <audio data-hf-id="hf-hde9" id="sfx-key1" data-start="3.35" data-duration="0.25" data-track-index="14" data-volume="0.45" src="assets/sfx/keyboard/keypress-001.wav"></audio>
+      <audio data-hf-id="hf-zj4f" id="sfx-key2" data-start="3.5" data-duration="0.25" data-track-index="15" data-volume="0.4" src="assets/sfx/keyboard/keypress-007.wav"></audio>
+      <audio data-hf-id="hf-q0g5" id="sfx-key3" data-start="3.65" data-duration="0.25" data-track-index="16" data-volume="0.4" src="assets/sfx/keyboard/keypress-012.wav"></audio>
+      <audio data-hf-id="hf-ahyw" id="sfx-key4" data-start="3.8" data-duration="0.25" data-track-index="17" data-volume="0.35" src="assets/sfx/keyboard/keypress-018.wav"></audio>
+      <audio data-hf-id="hf-6rz8" id="sfx-match" data-start="4.15" data-duration="0.12" data-track-index="18" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio data-hf-id="hf-htvc" id="sfx-product" data-start="4.75" data-duration="0.06" data-track-index="19" data-volume="0.55" src="assets/sfx/interface/select_008.ogg"></audio>
+      <audio data-hf-id="hf-eo89" id="sfx-click" data-start="6.25" data-duration="0.07" data-track-index="20" data-volume="0.75" src="assets/sfx/ui/mouseclick1.ogg"></audio>
+      <audio data-hf-id="hf-ptfj" id="sfx-stamp" data-start="6.65" data-duration="1.2" data-track-index="21" data-volume="0.8" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+
+      <audio data-hf-id="hf-4lp9" id="sfx-tick1" data-start="9.0" data-duration="0.19" data-track-index="22" data-volume="0.45" src="assets/sfx/casino/chip-lay-1.ogg"></audio>
+      <audio data-hf-id="hf-fej0" id="sfx-tick2" data-start="9.55" data-duration="0.24" data-track-index="23" data-volume="0.45" src="assets/sfx/casino/chip-lay-2.ogg"></audio>
+      <audio data-hf-id="hf-lk3n" id="sfx-tick3" data-start="10.1" data-duration="0.19" data-track-index="24" data-volume="0.55" src="assets/sfx/casino/chip-lay-1.ogg"></audio>
+      <audio data-hf-id="hf-f17i" id="sfx-toast" data-start="10.35" data-duration="0.2" data-track-index="25" data-volume="0.7" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio data-hf-id="hf-f6vz" id="sfx-rem" data-start="11.45" data-duration="0.12" data-track-index="26" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+
+      <audio data-hf-id="hf-zue5" id="sfx-row1" data-start="13.15" data-duration="0.4" data-track-index="27" data-volume="0.45" src="assets/sfx/casino/card-place-1.ogg"></audio>
+      <audio data-hf-id="hf-s3he" id="sfx-row2" data-start="13.35" data-duration="0.12" data-track-index="28" data-volume="0.4" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio data-hf-id="hf-0mr6" id="sfx-row3" data-start="13.55" data-duration="0.2" data-track-index="29" data-volume="0.4" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio data-hf-id="hf-r47k" id="sfx-row4" data-start="13.75" data-duration="0.4" data-track-index="30" data-volume="0.45" src="assets/sfx/casino/card-place-1.ogg"></audio>
+      <!-- beat-locked: sync glow 16.02s strong cue -->
+      <audio data-hf-id="hf-vl83" id="sfx-glow" data-start="16.0" data-duration="0.06" data-track-index="31" data-volume="0.55" src="assets/sfx/interface/select_008.ogg"></audio>
+
+      <!-- beat-locked: outro name 17.02s strong cue -->
+      <audio data-hf-id="hf-g216" id="sfx-outro" data-start="17.0" data-duration="1.5" data-track-index="32" data-volume="0.85" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+      <audio data-hf-id="hf-4grr" id="sfx-tag" data-start="17.8" data-duration="0.12" data-track-index="33" data-volume="0.5" src="assets/sfx/interface/drop_001.ogg"></audio>
+    </div>
+
+    <script>
+      (function () {
+        var tl = gsap.timeline({ paused: true });
+
+        /* ---------- Scene 1: Hook (0–3.0) ---------- */
+        // beat-grid hook stats: natural timing (preset grid starts ~3.02)
+        tl.fromTo("#s1-inner", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0);
+        tl.fromTo("#s1-kicker", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.08);
+        tl.fromTo(
+          "#s1-l1",
+          { opacity: 0, scale: 1.35, filter: "blur(14px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power4.out" },
+          0.15
+        );
+        tl.fromTo(
+          "#s1-l2",
+          { opacity: 0, x: -180 },
+          { opacity: 1, x: 0, duration: 0.42, ease: "expo.out" },
+          0.85
+        );
+        tl.fromTo(
+          "#s1-l3",
+          { opacity: 0, y: 80, scale: 1.08 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)" },
+          1.55
+        );
+        tl.fromTo("#s1-bar", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out" }, 2.05);
+        tl.fromTo("#s1-meta", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 2.2);
+        // ambient breathe on glows (finite)
+        tl.fromTo("#s1-glow", { scale: 1 }, { scale: 1.08, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.3);
+        tl.fromTo("#s1-glow2", { scale: 1.06 }, { scale: 1, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.4);
+        tl.fromTo("#s1-ghost", { x: 0 }, { x: -40, duration: 3.2, ease: "none" }, 0);
+        // exit crossfade into scene 2
+        tl.to("#s1-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.0);
+
+        /* ---------- Scene 2: Fast logging (3.0–8.0) ---------- */
+        tl.to("#s2-inner", { opacity: 1, duration: 0.3, ease: "power2.out" }, 3.0);
+        tl.fromTo("#s2-side", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 3.05);
+        tl.fromTo("#s2-top", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.1);
+        tl.fromTo("#s2-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.15);
+        tl.fromTo("#s2-result", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 3.2);
+        tl.fromTo("#s2-cap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.4);
+
+        // typing phone 0911223344 — chars reveal sequentially (~3.35–4.05)
+        var phoneChars = document.querySelectorAll("#s2-phone .phone-ch");
+        for (var i = 0; i < phoneChars.length; i++) {
+          tl.fromTo(
+            phoneChars[i],
+            { opacity: 0 },
+            { opacity: 1, duration: 0.05, ease: "none" },
+            3.35 + i * 0.07
+          );
+        }
+        tl.fromTo("#s2-caret", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 3.3);
+        tl.to("#s2-caret", { opacity: 0, duration: 0.1 }, 4.1);
+        // beat-grid: match chip near 4.02
+        tl.fromTo("#s2-match", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 4.15);
+        // product select
+        tl.fromTo("#s2-product", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 4.7);
+        tl.fromTo("#s2-qty", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.2);
+        // cursor moves to Record Sale and clicks
+        tl.fromTo("#s2-cursor", { opacity: 0, x: 420, y: 80 }, { opacity: 1, duration: 0.2 }, 5.5);
+        tl.to("#s2-cursor", { x: 180, y: 520, duration: 0.55, ease: "power2.inOut" }, 5.6);
+        tl.to("#s2-cursor", { scale: 0.85, duration: 0.08, ease: "power2.in" }, 6.2);
+        tl.to("#s2-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 6.28);
+        tl.fromTo(
+          "#s2-record",
+          { opacity: 0, scale: 1 },
+          { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" },
+          5.85
+        );
+        tl.to("#s2-record", { scale: 0.96, duration: 0.08, ease: "power2.in" }, 6.25);
+        tl.to("#s2-record", { scale: 1, duration: 0.15, ease: "back.out(2)" }, 6.33);
+        tl.to("#s2-cursor", { opacity: 0, duration: 0.25 }, 6.7);
+
+        // result emphasis + sale code stamp
+        tl.fromTo("#s2-rk", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3 }, 6.45);
+        tl.fromTo("#s2-rh", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.5);
+        tl.fromTo(
+          "#s2-code",
+          { opacity: 0, scale: 1.4 },
+          { opacity: 1, scale: 1, duration: 0.4, ease: "power4.out", immediateRender: false },
+          6.7
+        );
+        // amber glow breath on code (also audio-reactive target if data present)
+        tl.fromTo(
+          "#s2-code",
+          { boxShadow: "0 0 30px rgba(245,158,11,0.12)" },
+          { boxShadow: "0 0 55px rgba(245,158,11,0.35)", duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 2, immediateRender: false },
+          7.1
+        );
+        tl.fromTo("#s2-sync", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7.15);
+        tl.to("#s2-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 7.95);
+
+        /* ---------- Scene 3: Automation (8.0–13.0) ---------- */
+        tl.to("#s3-inner", { opacity: 1, duration: 0.3, ease: "power2.out" }, 8.0);
+        tl.fromTo("#s3-head", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.35 }, 8.1);
+        tl.fromTo("#s3-h1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 8.15);
+        tl.fromTo("#s3-s1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.3);
+        tl.fromTo("#s3-h2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35 }, 8.25);
+        tl.fromTo("#s3-s2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.4);
+        tl.fromTo("#s3-big", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 8.55);
+        tl.fromTo("#s3-p1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 8.7);
+        tl.fromTo("#s3-a1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 8.9);
+
+        // counter 3 → 5 (text proxy) with beat-ish ticks
+        var countEl = document.getElementById("s3-count");
+        var countState = { v: 3 };
+        tl.to(
+          countState,
+          {
+            v: 5,
+            duration: 1.4,
+            ease: "none",
+            snap: { v: 1 },
+            onUpdate: function () {
+              countEl.textContent = String(Math.round(countState.v));
+            },
+          },
+          8.9
+        );
+        tl.fromTo("#s3-p2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 9.0);
+        tl.fromTo(
+          "#s3-p2",
+          { backgroundColor: "#1c1c1f", borderColor: "#3f3f46", color: "#71717a" },
+          { backgroundColor: "rgba(245,158,11,0.15)", borderColor: "#f59e0b", color: "#f59e0b", duration: 0.25, immediateRender: false },
+          9.55
+        );
+        tl.fromTo("#s3-a2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 9.35);
+        tl.fromTo("#s3-p3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 9.55);
+        tl.fromTo(
+          "#s3-p3",
+          { backgroundColor: "#1c1c1f", borderColor: "#3f3f46", color: "#71717a" },
+          { backgroundColor: "rgba(245,158,11,0.15)", borderColor: "#f59e0b", color: "#f59e0b", duration: 0.25, immediateRender: false },
+          10.1
+        );
+        // toast at streak complete
+        tl.fromTo(
+          "#s3-toast",
+          { opacity: 0, y: 36, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+          10.35
+        );
+        // reminder card
+        tl.fromTo(
+          "#s3-rem",
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+          11.45
+        );
+        tl.to("#s3-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 12.95);
+
+        /* ---------- Scene 4: Inventory (13.0–17.0) ---------- */
+        tl.to("#s4-inner", { opacity: 1, duration: 0.3, ease: "power2.out" }, 13.0);
+        tl.fromTo("#s4-h", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 13.1);
+        tl.fromTo("#s4-p", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 13.4);
+        tl.fromTo("#s4-stats", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 13.55);
+        tl.fromTo("#s4-table", { opacity: 0, x: 50 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 13.05);
+
+        // beat-grid: rows stagger ±0.10s (13.15, 13.35, 13.55, 13.75)
+        var rowTimes = [13.15, 13.35, 13.55, 13.75];
+        for (var r = 0; r < 4; r++) {
+          tl.fromTo(
+            "#s4-r" + (r + 1),
+            { opacity: 0, x: 28 },
+            { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" },
+            rowTimes[r]
+          );
+        }
+        tl.fromTo("#s4-live", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 14.2);
+
+        // stock count-ups
+        function bindStock(rowId, at) {
+          var el = document.querySelector("#" + rowId + " .stock-badge");
+          if (!el) return;
+          var target = parseInt(el.getAttribute("data-stock"), 10) || 0;
+          var st = { v: 0 };
+          el.textContent = "0";
+          tl.to(
+            st,
+            {
+              v: target,
+              duration: 0.9,
+              ease: "power2.out",
+              snap: { v: 1 },
+              onUpdate: function () {
+                el.textContent = String(Math.round(st.v));
+              },
+            },
+            at
+          );
+        }
+        bindStock("s4-r1", 14.35);
+        bindStock("s4-r2", 14.5);
+        bindStock("s4-r3", 14.65);
+        bindStock("s4-r4", 14.8);
+
+        // counters in stats
+        var n2 = document.getElementById("s4-n2");
+        var n2s = { v: 0 };
+        tl.to(
+          n2s,
+          {
+            v: 0,
+            duration: 0.6,
+            ease: "none",
+            onUpdate: function () {
+              n2.textContent = String(Math.round(n2s.v));
+            },
+          },
+          14.4
+        );
+
+        // beat-locked: 16.02s strong cue — sync glow
+        tl.fromTo(
+          "#s4-glow",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.35, ease: "power2.out" },
+          16.02
+        );
+        tl.to("#s4-glow", { opacity: 0.55, duration: 0.5, ease: "sine.inOut" }, 16.4);
+        tl.to("#s4-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 16.95);
+
+        /* ---------- Scene 5: Outro (17.0–20.0) ---------- */
+        tl.to("#s5-inner", { opacity: 1, duration: 0.25, ease: "power2.out" }, 16.95);
+        // beat-locked: 17.02s strong cue — name slam
+        tl.fromTo(
+          "#s5-mark",
+          { opacity: 0, scale: 0.6, rotation: -12 },
+          { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.6)" },
+          17.02
+        );
+        tl.fromTo(
+          "#s5-name",
+          { opacity: 0, scale: 1.25, filter: "blur(18px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power4.out" },
+          17.02
+        );
+        tl.fromTo("#s5-rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.4, ease: "power3.out" }, 17.45);
+        tl.fromTo("#s5-tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 17.8);
+        tl.fromTo("#s5-url", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 18.52);
+        tl.fromTo("#s5-glow", { scale: 0.9, opacity: 0.5 }, { scale: 1.05, opacity: 0.9, duration: 1.2, ease: "sine.out" }, 17.1);
+        tl.fromTo("#s5-ghost", { opacity: 0, y: 20 }, { opacity: 1, y: -10, duration: 2.4, ease: "none" }, 17.2);
+        // hold last frame
+        tl.to("#s5-name", { scale: 1.02, duration: 1.2, ease: "sine.inOut" }, 18.6);
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

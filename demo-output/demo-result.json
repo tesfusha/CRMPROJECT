@@ -1,0 +1,49 @@
+{
+  "pass": {
+    "existingCallInDb": true,
+    "newCallInDb": true,
+    "newCustomerInDb": true,
+    "noPhantomColumnErrors": true,
+    "noSyncFailureToast": true
+  },
+  "existingCall": {
+    "id": "828ec076-7823-4ac2-bb2d-86bf6e4f5acc",
+    "call_code": "TTM-00012",
+    "call_status": "Service",
+    "purpose": "Service",
+    "remarks": "LIVE DEMO existing-caller 2026-09-23T10:42:10.695Z",
+    "customer_id": "db7a85e0-5bd1-4ac6-af92-1b42da49b1b2",
+    "call_date": "2026-09-23T10:42:11.011+00:00"
+  },
+  "newCall": {
+    "id": "20ce2b33-029f-4b93-88da-4cc1ee16afe4",
+    "call_code": "TTM-00013",
+    "call_status": "Service",
+    "purpose": "Service",
+    "remarks": "LIVE DEMO new-caller 2026-09-23T10:42:14.151Z",
+    "customer_id": "012180ea-696d-421c-bd90-0f89872cdb8f",
+    "call_date": "2026-09-23T10:42:15.964+00:00"
+  },
+  "newCustomer": {
+    "id": "012180ea-696d-421c-bd90-0f89872cdb8f",
+    "name": "Demo Caller 34151",
+    "phone_number": "09488163468"
+  },
+  "newPhone": "09488163468",
+  "consoleErrors": [],
+  "feed": {
+    "hasDemoRemark": false,
+    "hasNewCallCode": true,
+    "snippet": "TTM\nTTM CRM\nNAVIGATION\nDashboard\nCommunications Feed\nCustomer Directory\nNotifications Inbox\nCustomer Leaderboard\nCalendar & Reminders\nTeam Scoreboard\nReports\nProduct Store\nSales\nImport / Export\nSettings & Users\nShowroom: Addis Ababa\nOnline\nCtrl + G\nIncoming Call\n2\nHelp\nAll Showrooms\nBole Branch\nMexico Branch\nPiassa Branch\nDB\nDawit Bekele\nAdmin\nDawit Bekele (Admin)\nHanna Tadesse (Branch Manager)\nEphrem Mamo (Sales Agent)\nBethelhem Assefa (Branch Manager)\nKidus Alemayehu (Sales Agent)\nMekdes Zewdu (Sales Agent)\nMain Communications Feed\nLive Feed\n\nReal-time showroom communication stream and daily"
+  },
+  "screenshots": [
+    "01-dashboard",
+    "02-call-widget-open",
+    "03-customer-matched",
+    "04-after-existing-call",
+    "05-new-caller-form",
+    "06-after-new-caller",
+    "07-communications-feed"
+  ],
+  "overall": "PASS"
+}

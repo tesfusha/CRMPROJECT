@@ -1,0 +1,44 @@
+{
+  "createPass": true,
+  "realtimePass": true,
+  "customer": {
+    "id": "dde70eb8-98fb-4e7f-86cf-1d9786349ad7",
+    "name": "Notif Test 1790161014166",
+    "phone_number": "09111014166",
+    "created_at": "2026-09-23T10:56:56.729375+00:00"
+  },
+  "notifCountBefore": 0,
+  "notifCountAfter": 2,
+  "latestNotifs": [
+    {
+      "id": "ed13752d-d514-42d6-a3f3-16a6f7903dc9",
+      "title": "📞 Call Logged",
+      "message": "Call logged for Notif Test 1790161014166: Service (5m).",
+      "notification_type": "system",
+      "created_at": "2026-09-23T10:56:56.711249+00:00"
+    },
+    {
+      "id": "1361755c-e9d5-4948-9082-2abe1de3f81c",
+      "title": "👤 Client Added",
+      "message": "New printing client added: Notif Test 1790161014166.",
+      "notification_type": "system",
+      "created_at": "2026-09-23T10:56:56.711063+00:00"
+    }
+  ],
+  "errorsA": [],
+  "errorsB": [],
+  "bSnippets": [
+    "Notifications Inbox",
+    "Notifications",
+    "📞 Call Logged",
+    "Call logged for Notif Test 1790161014166: Service (5m).",
+    "👤 Client Added",
+    "New printing client added: Notif Test 1790161014166.",
+    "ACTIVE CLIENTS",
+    "RANK\tBRANCH\tCUSTOMERS\tCLIENTS\tREVENUE (ETB)",
+    "SALES & CLIENTS",
+    "Total Clients",
+    "Converted Clients"
+  ],
+  "verdict": "PASS"
+}
